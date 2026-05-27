@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mordisco — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --cream: #F5F1E8;
+  --cream-dark: #EDE7D6;
+  --ink: #1C1A14;
+  --ink-mid: #5C5847;
+  --ink-light: #9B9480;
+  --green: #3A6B10;
+  --green-light: #EBF3DF;
+  --red: #9B2020;
+  --red-light: #FAEAEA;
+  --amber: #C47B10;
+  --amber-light: #FDF0D8;
+  --blue: #1A4F8A;
+  --blue-light: #E3EDF8;
+  --accent: #D4522A;
+  --border: rgba(28,26,20,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+}
+
+/* HEADER */
+.header{
+  background:var(--ink);
+  color:var(--cream);
+  padding:1.5rem 2rem 1.25rem;
+  display:flex;
+  align-items:flex-end;
+  gap:1.5rem;
+  flex-wrap:wrap;
+}
+.header-brand{display:flex;align-items:baseline;gap:.75rem}
+.logo{font-family:'DM Serif Display',serif;font-size:28px;letter-spacing:-.5px}
+.logo-dot{color:var(--accent)}
+.header-sub{font-size:12px;color:rgba(245,241,232,0.5);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.header-badge{
+  margin-left:auto;
+  background:rgba(58,107,16,0.4);
+  border:1px solid rgba(58,107,16,0.6);
+  border-radius:20px;
+  padding:4px 12px;
+  font-size:11px;
+  color:#B8E08A;
+  letter-spacing:.04em;
+}
+
+/* NAV */
+.nav{
+  background:var(--ink);
+  border-top:1px solid rgba(245,241,232,0.1);
+  padding:.75rem 2rem;
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.nav-btn{
+  font-family:'DM Sans',sans-serif;
+  font-size:12px;
+  font-weight:500;
+  padding:6px 14px;
+  border:1px solid rgba(245,241,232,0.2);
+  border-radius:20px;
+  background:transparent;
+  color:rgba(245,241,232,0.55);
+  cursor:pointer;
+  transition:all .15s;
+  letter-spacing:.02em;
+}
+.nav-btn:hover{background:rgba(245,241,232,0.08);color:rgba(245,241,232,0.85)}
+.nav-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* LAYOUT */
+.page{display:none;padding:2rem;max-width:1100px;margin:0 auto}
+.page.active{display:block}
+.sec-label{
+  font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-light);margin:2rem 0 .9rem;
+  display:flex;align-items:center;gap:.75rem;
+}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* CARDS */
+.card{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:1.25rem 1.5rem;
+  margin-bottom:1rem;
+}
+.card-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:1rem;letter-spacing:.01em}
+
+/* KPIs */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:.75rem}
+.kpi{
+  background:var(--cream-dark);
+  border-radius:10px;
+  padding:1rem 1.1rem;
+  position:relative;
+  overflow:hidden;
+}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--border)}
+.kpi.kpi-g::before{background:var(--green)}
+.kpi.kpi-r::before{background:var(--red)}
+.kpi.kpi-b::before{background:var(--blue)}
+.kpi.kpi-a::before{background:var(--accent)}
+.kl{font-size:11px;color:var(--ink-light);margin-bottom:5px;letter-spacing:.02em}
+.kv{font-size:21px;font-weight:600;color:var(--ink);line-height:1}
+.ks{font-size:11px;color:var(--ink-mid);margin-top:5px}
+.kv.g{color:var(--green)}.kv.r{color:var(--red)}.kv.b{color:var(--blue)}.kv.a{color:var(--accent)}
+
+/* ALERTS */
+.alert{border:1px solid;border-radius:9px;padding:.75rem 1rem;margin-bottom:8px;font-size:12px;line-height:1.6}
+.ao{background:var(--green-light);border-color:rgba(58,107,16,.3);color:var(--green)}
+.aw{background:var(--amber-light);border-color:rgba(196,123,16,.3);color:var(--amber)}
+.ai{background:var(--blue-light);border-color:rgba(26,79,138,.25);color:var(--blue)}
+.ar{background:var(--red-light);border-color:rgba(155,32,32,.25);color:var(--red)}
+.ap{background:#FCE8F3;border-color:rgba(180,40,120,.25);color:#7A1550}
+
+/* GRID */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+/* TAGS */
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:3px 9px;border-radius:10px;letter-spacing:.03em;margin-right:4px;margin-bottom:4px}
+.tg{background:var(--green-light);color:var(--green)}
+.tr{background:var(--red-light);color:var(--red)}
+.tb{background:var(--blue-light);color:var(--blue)}
+.to{background:var(--amber-light);color:var(--amber)}
+.ta{background:#FDEEE8;color:var(--accent)}
+
+/* LEGEND */
+.leg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;font-size:11px;color:var(--ink-mid)}
+.leg span{display:flex;align-items:center;gap:5px}
+.ld{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+/* TABLE */
+table.dt{width:100%;font-size:12px;border-collapse:collapse}
+table.dt th{text-align:left;color:var(--ink-light);font-weight:500;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-bottom:1px solid var(--border)}
+table.dt td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.dt tr:last-child td{border-bottom:none}
+table.dt tr:hover td{background:var(--cream)}
+
+/* IDEA CARDS */
+.idea-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:1rem}
+.idea-card{
+  background:#fff;border:1px solid var(--border);border-radius:12px;
+  padding:1.25rem;position:relative;overflow:hidden;
+}
+.idea-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.idea-card.high::after{background:var(--green)}
+.idea-card.med::after{background:var(--amber)}
+.idea-card.low::after{background:var(--blue)}
+.idea-num{font-family:'DM Serif Display',serif;font-size:40px;color:var(--cream-dark);position:absolute;top:.5rem;right:1rem;line-height:1}
+.idea-title{font-size:13px;font-weight:600;margin-bottom:.5rem;position:relative}
+.idea-body{font-size:12px;color:var(--ink-mid);line-height:1.6;position:relative}
+.idea-meta{margin-top:.75rem;font-size:11px;font-weight:600;color:var(--ink-mid)}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.filter-sel{
+  font-family:'DM Sans',sans-serif;font-size:12px;
+  padding:6px 12px;border:1px solid var(--border);border-radius:8px;
+  background:#fff;color:var(--ink);cursor:pointer;
+}
+
+/* PROGRESS BAR */
+.prog{background:var(--cream-dark);border-radius:4px;height:6px;overflow:hidden;margin-top:4px}
+.prog-fill{height:100%;border-radius:4px;transition:width .3s}
+
+/* OBJECTIVE LINE */
+.obj-line{
+  background:var(--ink);color:var(--cream);
+  border-radius:12px;padding:1.25rem 1.5rem;
+  margin-bottom:1rem;
+  display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;
+}
+.obj-num{font-family:'DM Serif Display',serif;font-size:32px;color:var(--accent)}
+.obj-sub{font-size:12px;color:rgba(245,241,232,0.6);margin-top:2px}
+
+@media(max-width:640px){.two,.three{grid-template-columns:1fr}.header{padding:1.25rem 1rem}.page{padding:1rem}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <div>
+      <div class="header-sub">Dashboard financiero</div>
+      <div class="logo">Mordisco<span class="logo-dot">.</span></div>
+    </div>
+  </div>
+  <div class="header-badge" id="header-badge">✓ Mayo real $94.057 · 16 días al 20/5 · +22% vs abril</div>
+</div>
+
+<div class="nav" id="nav"></div>
+
+<!-- ═══ FINANZAS ═══ -->
+<div class="page active" id="p-fin">
+
+  <div class="obj-line">
+    <div>
+      <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(245,241,232,0.5);margin-bottom:4px">Objetivo sustentable</div>
+      <div class="obj-num">$194.936<span style="font-size:16px;color:rgba(245,241,232,0.5)">/mes</span></div>
+      <div class="obj-sub">Gastos $56.455 + sueldo real $80.000 ÷ margen 70%</div>
+    </div>
+    <div style="flex:1;min-width:180px">
+      <div style="font-size:11px;color:rgba(245,241,232,0.5);margin-bottom:6px">Mayo proyectado vs objetivo</div>
+      <div style="background:rgba(245,241,232,0.1);border-radius:6px;height:10px;overflow:hidden">
+        <div style="width:63%;height:100%;background:var(--accent);border-radius:6px" id="obj-bar"></div>
+      </div>
+      <div style="font-size:11px;color:rgba(245,241,232,0.5);margin-top:5px" id="obj-bar-text">$123.459 · 63% del objetivo · Faltan ~$71.477</div>
+    </div>
+  </div>
+
+  <div class="sec-label">Abril — cerrado (18 días laborales)</div>
+  <div class="kgrid">
+    <div class="kpi kpi-b"><div class="kl">Venta bruta</div><div class="kv">$86.710</div><div class="ks">$4.817/día</div></div>
+    <div class="kpi kpi-g"><div class="kl">Ganancia bruta</div><div class="kv g">$62.113</div><div class="ks">72% margen</div></div>
+    <div class="kpi kpi-r"><div class="kl">Gastos totales</div><div class="kv r">$56.455</div><div class="ks">Fijos + variables</div></div>
+    <div class="kpi kpi-g"><div class="kl">Resultado neto</div><div class="kv g">$5.658</div><div class="ks">Positivo</div></div>
+    <div class="kpi"><div class="kl">Transacciones</div><div class="kv">~352</div><div class="ks">~15/día</div></div>
+  </div>
+
+  <div class="sec-label">Mayo — en curso (16 días trabajados al 20/5)</div>
+  <div class="kgrid">
+    <div class="kpi kpi-a"><div class="kl">Venta real</div><div class="kv a">$94.057</div><div class="ks">Dato planilla</div></div>
+    <div class="kpi kpi-g"><div class="kl">Venta / día</div><div class="kv g">$5.879</div><div class="ks">+22% vs abr.</div></div>
+    <div class="kpi kpi-g"><div class="kl">Ganancia bruta</div><div class="kv g">$66.227</div><div class="ks">70% margen</div></div>
+    <div class="kpi kpi-b"><div class="kl">Proyectado (21d)</div><div class="kv b" id="kpi-may-proy">$123.459</div><div class="ks">5 días restantes</div></div>
+    <div class="kpi kpi-g"><div class="kl">Neto proyectado</div><div class="kv g">$28.727</div><div class="ks">Mejor mes hasta hoy</div></div>
+  </div>
+
+  <div class="alert ao">✓ El salto de $4.817 a $5.879/día es real (+22%). Mayo proyectado en $123.459 cubre gastos + genera neto de $28.727. Mejor mes desde que abriste.</div>
+  <div class="alert aw">⚠ Para un sueldo sustentable necesitás ~$195k/mes. El gap es $71.477 — equivale a 10 menús del día extra por día, o 2 empresas cliente nuevas con cuponeras semanales.</div>
+
+  <div class="sec-label">Evolución mensual — pesos y cantidades</div>
+  <div class="card">
+    <div class="filter-bar">
+      <select class="filter-sel" id="evol-metric" onchange="updateEvol()">
+        <option value="v">Ventas en pesos ($)</option>
+        <option value="q">Unidades vendidas</option>
+        <option value="vpd">Venta por día laboral</option>
+        <option value="marg">Margen bruto (%)</option>
+      </select>
+    </div>
+    <div class="leg" id="evol-leg">
+      <span><span class="ld" style="background:#1C1A14"></span>Real</span>
+      <span><span class="ld" style="background:rgba(28,26,20,0.3);border:1px dashed #1C1A14"></span>Proyectado</span>
+    </div>
+    <div style="position:relative;width:100%;height:240px"><canvas id="c-evol"></canvas></div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <div class="card-title">Resultado neto por mes</div>
+      <div style="position:relative;width:100%;height:180px"><canvas id="c-neto"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Break-even — días para cubrir gastos</div>
+      <div style="position:relative;width:100%;height:180px"><canvas id="c-be"></canvas></div>
+    </div>
+  </div>
+
+  <div class="sec-label">Proyección Jun–Ago 2026</div>
+  <div class="card">
+    <div class="alert ai" style="margin-bottom:1rem">ℹ Proyección basada en $5.879/día de mayo, con desaceleración conservadora. Jun tiene 21 días, Jul 23, Ago 21.</div>
+    <div class="leg">
+      <span><span class="ld" style="background:#1C1A14"></span>Real</span>
+      <span><span class="ld" style="background:var(--green)"></span>Proyectado</span>
+      <span><span class="ld" style="background:var(--accent)"></span>Objetivo sustentable</span>
+    </div>
+    <div style="position:relative;width:100%;height:230px"><canvas id="c-proj"></canvas></div>
+  </div>
+</div>
+
+<!-- ═══ PRODUCTOS ═══ -->
+<div class="page" id="p-prod">
+
+  <div class="sec-label">Comparativa mes a mes por producto</div>
+  <div class="card">
+    <div class="card-title">Elegí un producto para ver su evolución</div>
+    <div class="filter-bar">
+      <select class="filter-sel" id="prod-sel" onchange="updateProdEvol()">
+        <option value="menu">Menú del día</option>
+        <option value="mil-carne">Milanesa de carne</option>
+        <option value="mil-pollo">Milanesa de pollo</option>
+        <option value="tarta-e">Tarta con ensalada</option>
+        <option value="tarta-p">Tarta (porción)</option>
+        <option value="chop-carne">Chop Suey - carne</option>
+        <option value="chop-pollo">Chop Suey - pollo</option>
+        <option value="chop-cerdo">Chop Suey - cerdo</option>
+        <option value="hamburgesa">Hamburguesa veggie</option>
+        <option value="cuponera">Cuponeras (todas)</option>
+        <option value="empanadas">Empanadas y promos</option>
+      </select>
+      <select class="filter-sel" id="prod-metric" onchange="updateProdEvol()">
+        <option value="v">Ventas ($)</option>
+        <option value="q">Unidades</option>
+        <option value="g">Ganancia bruta ($)</option>
+      </select>
+    </div>
+    <div style="position:relative;width:100%;height:240px"><canvas id="c-prod-evol"></canvas></div>
+    <div id="prod-evol-insight" class="alert ai" style="margin-top:1rem"></div>
+  </div>
+
+  <div class="sec-label">Ranking de productos — abril (costos actualizados)</div>
+  <div class="card">
+    <div class="filter-bar">
+      <select class="filter-sel" id="rank-metric" onchange="updateRanking()">
+        <option value="g">Ganancia bruta ($)</option>
+        <option value="v">Venta bruta ($)</option>
+        <option value="q">Unidades vendidas</option>
+        <option value="m">Margen (%)</option>
+      </select>
+    </div>
+    <div style="position:relative;width:100%;height:340px"><canvas id="c-rank"></canvas></div>
+  </div>
+
+  <div class="sec-label">Análisis de márgenes — comida elaborada vs reventa</div>
+  <div class="card">
+    <div class="alert ai" style="margin-bottom:1rem">ℹ Los productos elaborados (milanesas, tartas, chop suey) tienen mayor margen real porque el valor lo generan vos en la cocina. Las bebidas y snacks son reventa — margen más bajo es estructural, no un problema de precio.</div>
+    <table class="dt">
+      <thead><tr><th>Categoría</th><th>Tipo</th><th>Margen</th><th>Barra</th><th>Acción</th></tr></thead>
+      <tbody id="cat-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="sec-label">Promos de empanadas — análisis específico</div>
+  <div class="card">
+    <div class="alert aw" style="margin-bottom:1rem">⚠ La promo 2 empanadas + Pepsi ($200, costo $147) tiene 26% de margen. La Pepsi es reventa — dentro del combo arrastra el margen hacia abajo. Subir a $230–240 mejoraría al 36–38% sin perder competitividad.</div>
+    <table class="dt">
+      <thead><tr><th>Producto</th><th>Precio</th><th>Costo</th><th>Margen actual</th><th>Precio sugerido</th><th>Margen nuevo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Promo 2 emp + Pepsi</td><td>$200</td><td>$147</td>
+          <td><span class="tag tr">26%</span></td>
+          <td style="font-weight:600;color:var(--green)">$230</td>
+          <td><span class="tag tg">36%</span></td>
+        </tr>
+        <tr>
+          <td>Promo 3 emp + Pepsi</td><td>$250</td><td>$203</td>
+          <td><span class="tag tr">19%</span></td>
+          <td style="font-weight:600;color:var(--green)">$290</td>
+          <td><span class="tag tg">30%</span></td>
+        </tr>
+        <tr>
+          <td>Empanada sola</td><td>$75</td><td>$53</td>
+          <td><span class="tag to">29%</span></td>
+          <td style="font-weight:600;color:var(--green)">$85</td>
+          <td><span class="tag tg">38%</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ CANALES ═══ -->
+<div class="page" id="p-can">
+
+  <div class="sec-label">Mix de canal — abril</div>
+  <div class="two">
+    <div class="card">
+      <div class="card-title">Participación en ventas</div>
+      <div class="leg" id="ch-leg"></div>
+      <div style="position:relative;width:100%;height:200px"><canvas id="c-chpie"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Ticket promedio por canal</div>
+      <div style="position:relative;width:100%;height:200px"><canvas id="c-chtick"></canvas></div>
+    </div>
+  </div>
+
+  <div class="sec-label">Cuponeras — clientes activos</div>
+  <div class="card">
+    <table class="dt">
+      <thead><tr><th>Cliente</th><th>Compradas</th><th>Usadas</th><th>Pagado</th><th>Saldo</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:600">Valentina — Clínica Ojos</td><td>12</td><td>6</td><td>$3.800</td><td><strong>6 restantes</strong></td><td><span class="tag tg">Activa</span></td></tr>
+        <tr><td style="font-weight:600">Agustín — Atenas</td><td>9</td><td>9</td><td>$5.980</td><td>2 restantes</td><td><span class="tag tg">Activa</span></td></tr>
+        <tr><td style="font-weight:600">Eleana — BPS</td><td>5</td><td>2</td><td>$1.650</td><td><strong>3 restantes</strong></td><td><span class="tag tg">Activa</span></td></tr>
+        <tr><td style="font-weight:600">Mauro — San Rafael</td><td>10</td><td>10</td><td>$3.300</td><td>—</td><td><span class="tag tr">Cerrada</span></td></tr>
+        <tr><td style="font-weight:600">Vero Astariz</td><td>5</td><td>5</td><td>$1.490</td><td>—</td><td><span class="tag tr">Cerrada</span></td></tr>
+      </tbody>
+    </table>
+    <div class="alert ai" style="margin-top:1rem">ℹ Valentina (+6 saldo) y Eleana (+3 saldo) son reactivación inmediata. Un mensaje personal esta semana. Mauro y Vero cerraron — momento de ofrecerles renovar.</div>
+  </div>
+
+  <div class="sec-label">Pedidos Ya — rentabilidad real</div>
+  <div class="card">
+    <table class="dt">
+      <thead><tr><th>Artículo</th><th>Precio lista</th><th>Cobrado PY</th><th>Descuento</th><th>Costo</th><th>Ganancia</th><th>Margen</th></tr></thead>
+      <tbody>
+        <tr><td>Milanesa de pollo</td><td>$430</td><td>$300</td><td class="" style="color:var(--amber)">~30%</td><td>$70</td><td style="color:var(--green);font-weight:600">$230</td><td><span class="tag tg">77%</span></td></tr>
+        <tr><td>Milanesa de carne</td><td>$450</td><td>$308</td><td style="color:var(--amber)">~32%</td><td>$100</td><td style="color:var(--green);font-weight:600">$208</td><td><span class="tag tg">68%</span></td></tr>
+        <tr><td>Tarta con ensalada</td><td>$360</td><td>$168</td><td style="color:var(--red)">~53%</td><td>$65</td><td style="color:var(--red);font-weight:600">$103</td><td><span class="tag tr">37%</span></td></tr>
+      </tbody>
+    </table>
+    <div class="alert aw" style="margin-top:1rem">⚠ La Tarta en PY: 37% vs 78% en venta directa. Subir precio de lista en la app a $400+ o quitarla. Las milanesas funcionan bien en PY.</div>
+  </div>
+</div>
+
+<!-- ═══ ESCALA ═══ -->
+<div class="page" id="p-escala">
+
+  <div class="obj-line">
+    <div>
+      <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(245,241,232,0.5);margin-bottom:4px">El gap real</div>
+      <div class="obj-num">$71.477<span style="font-size:16px;color:rgba(245,241,232,0.5)">/mes</span></div>
+      <div class="obj-sub">Diferencia entre mayo proyectado ($123k) y objetivo sustentable ($195k)</div>
+    </div>
+    <div style="flex:1;min-width:180px">
+      <div style="font-size:12px;color:rgba(245,241,232,0.8);margin-bottom:8px">Equivale a...</div>
+      <div style="font-size:12px;color:rgba(245,241,232,0.6);line-height:1.8">
+        → 10 menús del día extra por día<br>
+        → 2 empresas cliente con cuponera semanal<br>
+        → 1 catering de 80 personas al mes<br>
+        → Duplicar el delivery actual
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-label">Ideas de escala — sin agregar mucho esfuerzo de cocina</div>
+  <div class="idea-grid" id="ideas-container"></div>
+
+  <div class="sec-label">Productos que no te cuestan esfuerzo extra y podés subir precio</div>
+  <div class="card">
+    <table class="dt">
+      <thead><tr><th>Producto</th><th>Precio actual</th><th>Precio sugerido</th><th>Margen actual</th><th>Margen nuevo</th><th>Ganancia extra/unidad</th></tr></thead>
+      <tbody>
+        <tr><td>Promo 2 emp + Pepsi</td><td>$200</td><td style="color:var(--green);font-weight:600">$230</td><td><span class="tag tr">26%</span></td><td><span class="tag tg">36%</span></td><td>+$30/unidad</td></tr>
+        <tr><td>Promo 3 emp + Pepsi</td><td>$250</td><td style="color:var(--green);font-weight:600">$290</td><td><span class="tag tr">19%</span></td><td><span class="tag tg">30%</span></td><td>+$40/unidad</td></tr>
+        <tr><td>Empanada sola</td><td>$75</td><td style="color:var(--green);font-weight:600">$85</td><td><span class="tag to">29%</span></td><td><span class="tag tg">38%</span></td><td>+$10/unidad</td></tr>
+        <tr><td>Tarta en Pedidos Ya</td><td>$168 (cobrado)</td><td style="color:var(--green);font-weight:600">$400 (lista PY)</td><td><span class="tag tr">37%</span></td><td><span class="tag tg">75%</span></td><td>+$122/unidad</td></tr>
+        <tr><td>Agua 600</td><td>$70</td><td style="color:var(--green);font-weight:600">$85</td><td><span class="tag tr">29%</span></td><td><span class="tag to">41%</span></td><td>+$15/unidad</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-label">Simulador — ¿qué pasa si agrego X clientes?</div>
+  <div class="card">
+    <div class="card-title">Impacto de nuevas cuponeras en facturación mensual</div>
+    <div class="filter-bar">
+      <label style="font-size:12px;color:var(--ink-mid);display:flex;align-items:center;gap:8px">
+        Empresas nuevas con cuponera semanal (5 menús):
+        <input type="range" id="sim-empresas" min="0" max="20" value="5" oninput="updateSim()" style="width:120px">
+        <span id="sim-emp-val" style="font-weight:600;min-width:20px">5</span>
+      </label>
+    </div>
+    <div id="sim-result" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:1rem"></div>
+  </div>
+</div>
+
+<!-- ═══ MARKETING ═══ -->
+<div class="page" id="p-mkt">
+
+  <div class="sec-label">Los 5 productos a comunicar — por margen y oportunidad</div>
+  <div class="idea-grid">
+    <div class="idea-card high">
+      <div class="idea-num">81%</div>
+      <div style="font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--green);margin-bottom:.5rem;text-transform:uppercase">Mayor margen del menú</div>
+      <div class="idea-title">Hamburguesa veggie</div>
+      <div class="idea-body">81% de margen y casi no se comunica. Perfil healthy/veggie aspiracional. Una foto semanal puede duplicar su volumen sin esfuerzo de cocina extra.</div>
+      <div class="idea-meta" style="color:var(--green)">→ Post semanal + hashtag #saludable</div>
+    </div>
+    <div class="idea-card high">
+      <div class="idea-num">83%</div>
+      <div style="font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--green);margin-bottom:.5rem;text-transform:uppercase">Diferencial único en Maldonado</div>
+      <div class="idea-title">Chop Suey de cerdo</div>
+      <div class="idea-body">El más rentable del menú. No hay otro igual en la zona. Un reel cocinándolo en el wok te diferencia de cualquier local. Exótico, fotogénico, con historia.</div>
+      <div class="idea-meta" style="color:var(--green)">→ Reel de proceso + "lo hacemos con wok"</div>
+    </div>
+    <div class="idea-card med">
+      <div class="idea-num">76%</div>
+      <div style="font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--amber);margin-bottom:.5rem;text-transform:uppercase">Fidelización + caja inmediata</div>
+      <div class="idea-title">Cuponera ×10</div>
+      <div class="idea-body">$3.300 cobro inmediato, costo $800. Genera clientes recurrentes. Comunicar con números: "10 almuerzos a $330 c/u, menos que cualquier delivery".</div>
+      <div class="idea-meta" style="color:var(--amber)">→ Post con comparativa de precios</div>
+    </div>
+    <div class="idea-card high">
+      <div class="idea-num">78%</div>
+      <div style="font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--green);margin-bottom:.5rem;text-transform:uppercase">Instagram-friendly</div>
+      <div class="idea-title">Tarta con ensalada</div>
+      <div class="idea-body">Con el costo nuevo el margen subió a 78%. Visualmente atractiva, colorida. Foto con luz natural en la mesada antes del servicio → post de mayor alcance orgánico.</div>
+      <div class="idea-meta" style="color:var(--green)">→ Foto diaria antes del mediodía</div>
+    </div>
+    <div class="idea-card med">
+      <div class="idea-num">76%</div>
+      <div style="font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--amber);margin-bottom:.5rem;text-transform:uppercase">Ancla diaria</div>
+      <div class="idea-title">Menú del día</div>
+      <div class="idea-body">Motor de volumen. Publicar el plato antes de las 11hs con foto y precio genera el hábito en el cliente. Story + lista WA = costo cero, máximo alcance.</div>
+      <div class="idea-meta" style="color:var(--amber)">→ WhatsApp 10:30hs todos los días</div>
+    </div>
+  </div>
+
+  <div class="sec-label">Calendario de contenido — semana tipo</div>
+  <div class="card">
+    <table class="dt">
+      <thead><tr><th>Día</th><th>Formato</th><th>Contenido</th><th>Canal</th><th>Tiempo</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:600">Lunes</td><td><span class="tag tb">Carrusel</span></td><td>Menú de la semana — 5 platos con precio y foto</td><td>Instagram</td><td>15 min</td></tr>
+        <tr><td style="font-weight:600">Martes</td><td><span class="tag tg">Story</span></td><td>Plato del día con cuenta regresiva "hasta las 15hs"</td><td>Instagram</td><td>3 min</td></tr>
+        <tr><td style="font-weight:600">Miércoles</td><td><span class="tag ta">Reel</span></td><td>Detrás de escena: proceso, ingrediente, wok</td><td>Instagram/TikTok</td><td>10 min</td></tr>
+        <tr><td style="font-weight:600">Todos los días</td><td><span class="tag to">Difusión WA</span></td><td>Menú del día + precio a las 10:30hs</td><td>WhatsApp</td><td>2 min</td></tr>
+        <tr><td style="font-weight:600">Viernes</td><td><span class="tag tg">Post</span></td><td>Especial o promo del finde</td><td>Instagram + WA</td><td>5 min</td></tr>
+        <tr><td style="font-weight:600">1× mes</td><td><span class="tag tb">Post</span></td><td>Nutrición con Fio — "por qué este plato es bueno"</td><td>Instagram</td><td>20 min</td></tr>
+        <tr><td style="font-weight:600">1× mes</td><td><span class="tag ta">Post</span></td><td>Historia de cliente cuponera (con permiso)</td><td>Instagram + Stories</td><td>10 min</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-label">Modelo de mensaje WhatsApp — lista de difusión diaria</div>
+  <div class="card">
+    <div style="background:var(--cream-dark);border-radius:10px;padding:1.25rem;font-size:13px;line-height:2;font-family:monospace;color:var(--ink)">
+      🍽️ <strong>Hoy en Mordisco</strong><br>
+      📌 [Plato del día] — $340<br>
+      📌 [Especial] — $XXX<br>
+      ✅ Take Away · Delivery · Local<br>
+      📍 18 de Julio 970, Maldonado<br>
+      📲 Pedí al <strong>096 364 834</strong>
+    </div>
+    <div class="alert ai" style="margin-top:1rem">ℹ Con el precio visible en el mensaje se elimina la fricción de preguntar. El cliente decide sin escribirte primero. Mandar siempre antes de las 11hs.</div>
+  </div>
+</div>
+
+<script>
+// ─── DATOS ───────────────────────────────────────────────
+const MESES = ['Mar (2d)', 'Abr', 'May real', 'May proy.'];
+const DIAS  = [2, 18, 16, 21]; // días laborales reales
+const DATA = {
+  v:    [8195, 86710, 94057, 123459],
+  q:    [42,   352,   390,   560],
+  gb:   [5737, 62113, 66227, 86932],
+  marg: [70,   72,    70,    70],
+  neto: [null, 5658,  null,  28727],
+};
+DATA.vpd = DATA.v.map((v,i) => Math.round(v/DIAS[i]));
+
+const PROJ = {
+  labels: ['Mar','Abr','May','Jun','Jul','Ago'],
+  v:      [8195, 86710, 123459, 134337, 160103, 159075],
+  objetivo: 194936,
+};
+
+// Datos por producto por mes [Mar, Abr, May]
+const PROD_DATA = {
+  'menu':       {label:'Menú del día',       v:[0,25160,38760], q:[0,74,114],  c:80},
+  'mil-carne':  {label:'Milanesa de carne',  v:[7560,18360,19080],q:[21,51,53], c:100},
+  'mil-pollo':  {label:'Milanesa de pollo',  v:[3060,9180,17680], q:[9,27,52],  c:70},
+  'tarta-e':    {label:'Tarta con ensalada', v:[2320,9570,7540],  q:[8,33,26],  c:65},
+  'tarta-p':    {label:'Tarta (porción)',     v:[1080,1980,2700],  q:[6,11,15],  c:50},
+  'chop-carne': {label:'Chop Suey - carne',  v:[1050,4200,6300],  q:[3,12,18],  c:80},
+  'chop-pollo': {label:'Chop Suey - pollo',  v:[350,1050,6650],   q:[1,3,19],   c:75},
+  'chop-cerdo': {label:'Chop Suey - cerdo',  v:[0,700,2800],      q:[0,2,8],    c:60},
+  'hamburgesa': {label:'Hamburguesa veggie', v:[290,2320,3190],   q:[1,8,11],   c:55},
+  'cuponera':   {label:'Cuponeras (todas)',  v:[0,8750,11590],    q:[0,4,8],    c:670},
+  'empanadas':  {label:'Empanadas y promos', v:[0,400,4580],      q:[0,2,31],   c:147},
+};
+
+const CATS_TABLE = [
+  {cat:'Milanesas',     tipo:'Elaborada',  marg:74, accion:'Mantener — motor de venta y margen'},
+  {cat:'Chop Suey',     tipo:'Elaborada',  marg:78, accion:'Comunicar más — diferencial único'},
+  {cat:'Tartas',        tipo:'Elaborada',  marg:74, accion:'Fotogénica — ideal para redes'},
+  {cat:'Hamburguesa veggie', tipo:'Elaborada', marg:81, accion:'Subpromotida — 1 foto/semana'},
+  {cat:'Cuponeras',     tipo:'Servicio',   marg:76, accion:'Vender más — caja inmediata'},
+  {cat:'Empanadas',     tipo:'Elaborada',  marg:29, accion:'Subir precio promo a $230'},
+  {cat:'Postres',       tipo:'Elaborada',  marg:86, accion:'Upsell en cada pedido'},
+  {cat:'Café/Capuccino',tipo:'Reventa+',   marg:44, accion:'Slot de mañana sin usar'},
+  {cat:'Bebidas',       tipo:'Reventa',    marg:29, accion:'Margen estructural bajo — ok'},
+  {cat:'Snacks',        tipo:'Reventa',    marg:49, accion:'Margen aceptable para reventa'},
+];
+
+const IDEAS = [
+  {
+    n:'01', title:'Viandas corporativas semanales', level:'high',
+    impacto:'$68.000/mes extra con 10 empresas',
+    body:'El modelo Agustín escalado. Una empresa = pack 5 menús/semana × 4 semanas = $6.800/mes. Con 10 empresas cliente cerrás el gap. Ya tenés el producto, la infraestructura y el caso de éxito. Solo falta ir a prospectar 10 puertas cerca del local.',
+    meta:'Potencial: +$68k/mes · Esfuerzo de cocina: mínimo (ya hacés el menú)'
+  },
+  {
+    n:'02', title:'Café de mañana — slot vacío', level:'high',
+    impacto:'$10.000–15.000/mes sin costo de estructura',
+    body:'La máquina Lavazza es gratuita con 100 cafés/mes. Ya aparece en los datos de mayo. Comunicar el horario de mañana (8–11hs) en redes y WhatsApp. Captás a los que pasan antes del trabajo — no compiten con el horario de almuerzo.',
+    meta:'Break-even: 100 cafés/mes · Margen: 44% reventa + upsell'
+  },
+  {
+    n:'03', title:'Pack Origen como producto estrella', level:'high',
+    impacto:'$480 ticket, margen 79%, delivery sin cocina adicional',
+    body:'El Pack 8 Origen ($480, costo $100) tiene el mejor ticket del menú y margen del 79%. Se vende por delivery. Comunicarlo como "regalo" o "pack saludable" lo hace aspiracional. Un post mensual con foto puede triplicar las ventas.',
+    meta:'Margen: 79% · Canal: Delivery + Pedidos Ya'
+  },
+  {
+    n:'04', title:'Catering de oficina y eventos', level:'med',
+    impacto:'$15.000–40.000 por evento',
+    body:'Un almuerzo de 30 personas × $500 = $15.000 en un solo pedido. Con tu cocina y capacidad actual podés hacer 1–2 eventos al mes sin estrés. Estudios jurídicos, clínicas, cumpleaños de empresa. El margen de la comida elaborada se mantiene.',
+    meta:'1 catering/mes = +$15k · Requiere: presupuesto y anticipación'
+  },
+  {
+    n:'05', title:'Fio como contenido y autoridad', level:'med',
+    impacto:'Diferenciación sin costo + alcance orgánico',
+    body:'Fio termina nutrición. Un post mensual donde explica por qué un plato de Mordisco es bueno nutricionalmente le da al local algo que ningún otro tiene: respaldo científico y una cara humana. Audiencia de mamás, oficinistas con conciencia sana, embarazadas.',
+    meta:'Costo: 0 · Impacto: diferenciación de marca a largo plazo'
+  },
+  {
+    n:'06', title:'Sábado gastronómico — menú especial', level:'med',
+    impacto:'Aumentar ticket promedio los sábados',
+    body:'Los sábados tienen demanda diferente. Un "menú de sábado" con algo especial (tortilla, tarta de temporada, postre especial) a un precio 10–15% mayor. Genera expectativa y razón para volver el sábado. Bajo esfuerzo, alto impacto en percepción.',
+    meta:'Ticket potencial: +$50/persona en sábados'
+  },
+  {
+    n:'07', title:'Lista de espera cuponeras — referidos', level:'low',
+    impacto:'Crecimiento orgánico por red de clientes',
+    body:'Cada cliente con cuponera es un vendedor potencial. Un sistema simple: "traé un amigo a su primera cuponera y te regalo una vianda gratis". El costo es $80 (un menú), el ingreso es $1.650 (cuponera x5). ROI de 20× en cada referido exitoso.',
+    meta:'Costo por referido: $80 · Ingreso generado: $1.650+'
+  },
+  {
+    n:'08', title:'Menú de invierno — temporada ya arranca', level:'high',
+    impacto:'Retención de clientes en época fría + diferenciación',
+    body:'Junio arranca en 10 días. Guisos, sopas, tortilla de papa (ya está con 79% de margen). Comunicar el cambio de carta genera atención orgánica en redes. La gente busca activamente opciones de comida caliente en invierno — y muy pocos locales de Maldonado lo comunican bien.',
+    meta:'Ya tenés los platos · Solo hace falta comunicarlo esta semana'
+  },
+];
+
+// ─── NAV ─────────────────────────────────────────────────
+const PAGES = [{id:'fin',l:'Finanzas'},{id:'prod',l:'Productos'},{id:'can',l:'Canales'},{id:'escala',l:'Escalar'},{id:'mkt',l:'Marketing'}];
+const navEl = document.getElementById('nav');
+PAGES.forEach((p,i) => {
+  const b = document.createElement('button');
+  b.className = 'nav-btn' + (i===0?' active':'');
+  b.textContent = p.l;
+  b.onclick = () => {
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+    document.getElementById('p-'+p.id).classList.add('active');
+    b.classList.add('active');
+  };
+  navEl.appendChild(b);
+});
+
+function fmtK(v){return v==null?'—':'$'+Math.round(v/1000)+'k'}
+function fmt(v){return v==null?'—':'$'+Math.round(v).toLocaleString('es-UY')}
+
+// ─── GRÁFICO: EVOLUCIÓN ───────────────────────────────────
+const COLORS = ['#1C1A14','#1C1A14','#1C1A14','rgba(28,26,20,0.35)'];
+const COLORS_G = ['#3A6B10','#3A6B10','#3A6B10','rgba(58,107,16,0.4)'];
+
+let cEvol;
+function updateEvol(){
+  const m = document.getElementById('evol-metric').value;
+  const vals = {v: DATA.v, q: DATA.q, vpd: DATA.vpd, marg: DATA.marg}[m];
+  const label = {v:'Venta bruta ($)',q:'Unidades vendidas',vpd:'Venta por día laboral ($)',marg:'Margen bruto (%)'}[m];
+  const cb = {v:v=>fmtK(v), q:v=>v+'u', vpd:v=>fmt(v), marg:v=>v+'%'}[m];
+  if(cEvol) cEvol.destroy();
+  cEvol = new Chart(document.getElementById('c-evol'),{
+    type:'bar',
+    data:{
+      labels: MESES,
+      datasets:[{
+        label,
+        data: vals,
+        backgroundColor: COLORS,
+        borderRadius: 6,
+        borderWidth: 0,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{autoSkip:false}},y:{ticks:{callback:cb}}}}
+  });
+}
+updateEvol();
+
+// Neto
+new Chart(document.getElementById('c-neto'),{
+  type:'bar',
+  data:{
+    labels:['Abr','May proy.'],
+    datasets:[{data:[5658,28727],backgroundColor:['#3A6B10','#3A6B10'],borderRadius:6,borderWidth:0,label:'Resultado neto'}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>fmtK(v)}}}}
+});
+
+// Break-even días
+new Chart(document.getElementById('c-be'),{
+  type:'bar',
+  data:{
+    labels:['Abr','May proy.'],
+    datasets:[
+      {label:'Días para break-even',data:[16,10],backgroundColor:'#1C1A14',borderRadius:6,borderWidth:0},
+      {label:'Días restantes (ganancia)',data:[8,13],backgroundColor:'#3A6B10',borderRadius:6,borderWidth:0},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10}}},scales:{x:{stacked:true,ticks:{autoSkip:false}},y:{stacked:true,ticks:{callback:v=>v+'d'}}}}
+});
+
+// Proyección
+new Chart(document.getElementById('c-proj'),{
+  type:'line',
+  data:{
+    labels: PROJ.labels,
+    datasets:[
+      {label:'Real',data:[8195,86710,123459,null,null,null],borderColor:'#1C1A14',pointBackgroundColor:'#1C1A14',tension:0.3,pointRadius:5,spanGaps:false,borderWidth:2},
+      {label:'Proyectado',data:[null,null,123459,134337,160103,159075],borderColor:'#3A6B10',borderDash:[6,4],pointBackgroundColor:'#3A6B10',tension:0.3,pointRadius:5,spanGaps:false,borderWidth:2},
+      {label:'Objetivo sustentable',data:[194936,194936,194936,194936,194936,194936],borderColor:'#D4522A',borderDash:[3,3],pointRadius:0,borderWidth:1.5,label:'Objetivo ($195k)'}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10}}},scales:{y:{ticks:{callback:v=>fmtK(v)}}}}
+});
+
+// ─── GRÁFICO: PRODUCTO EVOLUCIÓN ─────────────────────────
+let cProdEvol;
+function updateProdEvol(){
+  const key = document.getElementById('prod-sel').value;
+  const metric = document.getElementById('prod-metric').value;
+  const pd = PROD_DATA[key];
+  const vals = metric==='g'
+    ? pd.v.map((v,i)=>Math.round(v - pd.c*(pd.q[i])))
+    : pd[metric];
+  const label = {v:'Ventas ($)',q:'Unidades',g:'Ganancia bruta ($)'}[metric];
+  const trend = vals[2]>vals[1]?'↑ creciendo':'↓ bajando';
+  const pct = vals[1]>0?Math.round((vals[2]-vals[1])/vals[1]*100):0;
+  document.getElementById('prod-evol-insight').textContent =
+    `${pd.label} está ${trend} — ${Math.abs(pct)}% ${pct>=0?'más':'menos'} que abril. ${pct>20?'Muy buen rendimiento, comunicar más.':pct<-10?'Revisar — puede estar perdiendo visibilidad.':'Estable.'}`;
+  if(cProdEvol) cProdEvol.destroy();
+  cProdEvol = new Chart(document.getElementById('c-prod-evol'),{
+    type:'line',
+    data:{
+      labels:['Mar','Abr','May (al 20/5)'],
+      datasets:[{
+        label,data:vals,
+        borderColor:'#1C1A14',backgroundColor:'rgba(28,26,20,0.06)',
+        fill:true,tension:0.4,pointRadius:6,pointBackgroundColor:'#D4522A',
+        borderWidth:2,label
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:metric==='q'?v=>v+'u':v=>fmtK(v)}}}}
+  });
+}
+updateProdEvol();
+
+// ─── RANKING ─────────────────────────────────────────────
+let cRank;
+const RANK_DATA = [
+  {n:'Menú del día',    v:25160,q:74,c:80,  tot:5920},
+  {n:'Milanesa carne',  v:18360,q:51,c:100, tot:5100},
+  {n:'Milanesa pollo',  v:9180, q:27,c:70,  tot:1890},
+  {n:'Tarta c/ensalada',v:9570, q:33,c:65,  tot:2145},
+  {n:'Cuponera x12/5', v:7100, q:3, c:730, tot:2190},
+  {n:'Chop Suey carne', v:4200, q:12,c:80,  tot:960},
+  {n:'Hamburguesa veg', v:2320, q:8, c:55,  tot:440},
+  {n:'Tarta (porción)', v:1980, q:11,c:50,  tot:550},
+  {n:'Postre',          v:910,  q:13,c:10,  tot:130},
+  {n:'Frutté 600',      v:900,  q:12,c:50,  tot:600},
+];
+RANK_DATA.forEach(r=>{r.g=r.v-r.c*r.q; r.m=Math.round(r.g/r.v*100)});
+function updateRanking(){
+  const m = document.getElementById('rank-metric').value;
+  const sorted = [...RANK_DATA].sort((a,b)=>b[m]-a[m]).slice(0,10);
+  const cb = m==='m'?v=>v+'%':v=>fmtK(v);
+  const col = {g:'#3A6B10',v:'#1C1A14',q:'#1A4F8A',m:'#D4522A'}[m];
+  if(cRank) cRank.destroy();
+  cRank = new Chart(document.getElementById('c-rank'),{
+    type:'bar',
+    data:{
+      labels:sorted.map(r=>r.n),
+      datasets:[{data:sorted.map(r=>r[m]),backgroundColor:col,borderRadius:4,borderWidth:0,barThickness:20,label:''}]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:cb}},y:{ticks:{autoSkip:false,font:{size:11}}}}}
+  });
+}
+updateRanking();
+
+// ─── TABLA CATEGORÍAS ────────────────────────────────────
+const catTbody = document.getElementById('cat-tbody');
+CATS_TABLE.forEach(c=>{
+  const cls = c.marg>=70?'tg':c.marg>=40?'to':'tr';
+  const tipo_cls = c.tipo==='Elaborada'?'tg':c.tipo==='Servicio'?'tb':'tb';
+  catTbody.innerHTML+=`<tr>
+    <td style="font-weight:600">${c.cat}</td>
+    <td><span class="tag ${tipo_cls}">${c.tipo}</span></td>
+    <td><span class="tag ${cls}">${c.marg}%</span></td>
+    <td><div class="prog"><div class="prog-fill" style="width:${c.marg}%;background:${c.marg>=70?'var(--green)':c.marg>=40?'var(--amber)':'var(--red)'}"></div></div></td>
+    <td style="font-size:11px;color:var(--ink-mid)">${c.accion}</td>
+  </tr>`;
+});
+
+// ─── CANALES ─────────────────────────────────────────────
+const chData={'Take Away':{v:38400,q:168},'Delivery':{v:43000,q:165},'Local':{v:5310,q:19}};
+const chColors=['#1C1A14','#D4522A','#3A6B10'];
+const chKeys=Object.keys(chData);
+document.getElementById('ch-leg').innerHTML=chKeys.map((k,i)=>`<span><span class="ld" style="background:${chColors[i]}"></span>${k}</span>`).join('');
+new Chart(document.getElementById('c-chpie'),{type:'doughnut',data:{labels:chKeys,datasets:[{data:chKeys.map(k=>chData[k].v),backgroundColor:chColors,borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10}}}}});
+new Chart(document.getElementById('c-chtick'),{type:'bar',data:{labels:chKeys,datasets:[{data:chKeys.map(k=>Math.round(chData[k].v/chData[k].q)),backgroundColor:chColors,borderRadius:6,borderWidth:0,label:'Ticket'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'$'+v}}}}});
+
+// ─── IDEAS ───────────────────────────────────────────────
+const ideasCont = document.getElementById('ideas-container');
+IDEAS.forEach(idea=>{
+  ideasCont.innerHTML+=`<div class="idea-card ${idea.level}">
+    <div class="idea-num">${idea.n}</div>
+    <div class="idea-title">${idea.title}</div>
+    <div style="font-size:11px;font-weight:600;color:var(--green);margin-bottom:.5rem">${idea.impacto}</div>
+    <div class="idea-body">${idea.body}</div>
+    <div class="idea-meta">${idea.meta}</div>
+  </div>`;
+});
+
+// ─── SIMULADOR ───────────────────────────────────────────
+function updateSim(){
+  const emp = parseInt(document.getElementById('sim-empresas').value);
+  document.getElementById('sim-emp-val').textContent = emp;
+  const pack_semana = 5*340; // 5 menús/semana
+  const costo_semana = 5*80;
+  const extra_mes = emp * pack_semana * 4;
+  const ganancia_extra = emp * (pack_semana-costo_semana) * 4;
+  const total_v = 123459 + extra_mes;
+  const total_neto = 28727 + ganancia_extra;
+  const pct_obj = Math.min(Math.round(total_v/194936*100),100);
+  document.getElementById('sim-result').innerHTML=`
+    <div class="kpi kpi-b"><div class="kl">Empresas cliente</div><div class="kv b">${emp}</div><div class="ks">${emp*5} menús/semana extra</div></div>
+    <div class="kpi kpi-a"><div class="kl">Ingreso extra/mes</div><div class="kv a">${fmt(extra_mes)}</div><div class="ks">${emp} × $6.800</div></div>
+    <div class="kpi kpi-g"><div class="kl">Facturación total</div><div class="kv g">${fmt(total_v)}</div><div class="ks">${pct_obj}% del objetivo</div></div>
+    <div class="kpi ${total_neto>80000?'kpi-g':'kpi-a'}"><div class="kl">Neto estimado</div><div class="kv ${total_neto>80000?'g':'a'}">${fmt(total_neto)}</div><div class="ks">${total_neto>80000?'✓ Objetivo alcanzado':'Seguir sumando'}</div></div>
+  `;
+}
+// ─── GOOGLE SHEETS LIVE DATA ─────────────────────────────
+// Pegá acá la URL de tu Apps Script una vez desplegado
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxcLEEpyNcbq1VK9aX3DVyt7B9AXj-tI9do8SqFcrC2yg6Zo4Rc57HeMsoG__FWlZRCsQ/exec';
+
+const SHEETS_STATUS = {
+  IDLE: 'idle', LOADING: 'loading', OK: 'ok', ERROR: 'error'
+};
+
+function addSheetsUI() {
+  // Barra de estado en el header
+  const bar = document.createElement('div');
+  bar.id = 'sheets-bar';
+  bar.style.cssText = `
+    background: rgba(28,26,20,0.7);
+    border-top: 1px solid rgba(245,241,232,0.08);
+    padding: 6px 2rem;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; color: rgba(245,241,232,0.5);
+    flex-wrap: wrap;
+  `;
+  bar.innerHTML = `
+    <span id="sheets-dot" style="width:7px;height:7px;border-radius:50%;background:#9B9480;display:inline-block;flex-shrink:0"></span>
+    <span id="sheets-msg">Google Sheets: no conectado</span>
+    <button onclick="loadSheetsData()" style="
+      margin-left:auto;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;
+      padding:3px 10px;border:1px solid rgba(245,241,232,0.2);border-radius:10px;
+      background:transparent;color:rgba(245,241,232,0.5);cursor:pointer;letter-spacing:.04em;
+    " id="sheets-btn">↻ Actualizar</button>
+    <span id="sheets-ts" style="font-size:10px;color:rgba(245,241,232,0.3)"></span>
+  `;
+  document.querySelector('.nav').after(bar);
+}
+
+function setSheetsStatus(status, msg) {
+  const dot = document.getElementById('sheets-dot');
+  const msgEl = document.getElementById('sheets-msg');
+  const colors = { idle:'#9B9480', loading:'#C47B10', ok:'#3A6B10', error:'#9B2020' };
+  dot.style.background = colors[status];
+  msgEl.textContent = msg;
+}
+
+async function loadSheetsData() {
+  if (!APPS_SCRIPT_URL) {
+    setSheetsStatus(SHEETS_STATUS.IDLE, 'Google Sheets: configurá la URL del Apps Script primero');
+    return;
+  }
+  setSheetsStatus(SHEETS_STATUS.LOADING, 'Cargando datos de Google Sheets…');
+  document.getElementById('sheets-btn').disabled = true;
+
+  try {
+    const res = await fetch(APPS_SCRIPT_URL);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+
+    // Actualizar KPIs con datos reales de Sheets
+    if (d.mayo_venta_real)   updateKPI('kpi-may-real',  fmt(d.mayo_venta_real));
+    if (d.mayo_dias)         updateKPI('kpi-may-dias',  d.mayo_dias + ' días trabajados');
+    if (d.mayo_vpd)          updateKPI('kpi-may-vpd',   fmt(d.mayo_vpd) + '/día');
+    if (d.mayo_proy)         updateKPI('kpi-may-proy',  fmt(d.mayo_proy));
+    if (d.mayo_neto_proy)    updateKPI('kpi-may-neto',  fmt(d.mayo_neto_proy));
+
+    // Actualizar barra de progreso
+    if (d.mayo_proy) {
+      const pct = Math.min(Math.round(d.mayo_proy / 194936 * 100), 100);
+      const gap = Math.round(194936 - d.mayo_proy);
+      document.getElementById('obj-bar').style.width = pct + '%';
+      document.getElementById('obj-bar-text').textContent =
+        fmt(d.mayo_proy) + ' · ' + pct + '% del objetivo · Faltan ~' + fmt(gap);
+    }
+
+    // Timestamp
+    const ts = new Date().toLocaleTimeString('es-UY', {hour:'2-digit',minute:'2-digit'});
+    document.getElementById('sheets-ts').textContent = 'Actualizado ' + ts;
+    setSheetsStatus(SHEETS_STATUS.OK, 'Google Sheets: datos en vivo ✓');
+
+  } catch (err) {
+    setSheetsStatus(SHEETS_STATUS.ERROR, 'Error al conectar con Sheets: ' + err.message);
+  } finally {
+    document.getElementById('sheets-btn').disabled = false;
+  }
+}
+
+function updateKPI(id, value) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.textContent = value;
+    el.style.transition = 'color .3s';
+    el.style.color = 'var(--accent)';
+    setTimeout(() => el.style.color = '', 1200);
+  }
+}
+
+// Agregar IDs a los KPIs de mayo para poder actualizarlos
+(function tagKPIs() {
+  // Los KPIs de mayo ya tienen IDs parciales, nos aseguramos
+  // El id kpi-may-proy ya está en el HTML
+  // Agregamos los otros buscando por texto
+  document.querySelectorAll('.kpi .kv').forEach(el => {
+    const label = el.previousElementSibling?.textContent || '';
+    if (label.includes('Venta real') && !el.id) el.id = 'kpi-may-real';
+    if (label.includes('Venta / día') && !el.id) el.id = 'kpi-may-vpd';
+    if (label.includes('Neto proyectado') && !el.id) el.id = 'kpi-may-neto';
+  });
+})();
+
+addSheetsUI();
+// Auto-carga si hay URL configurada
+if (APPS_SCRIPT_URL) loadSheetsData();
+
+
+</body>
+</html>
